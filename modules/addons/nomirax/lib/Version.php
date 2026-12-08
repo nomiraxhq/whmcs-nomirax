@@ -4,5 +4,5 @@ namespace NomiraX\Whmcs;
 
 final class Version
 {
-    public const MODULE = '0.1.0';
+    public const MODULE = '0.2.0';
 }

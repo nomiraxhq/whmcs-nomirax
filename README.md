@@ -9,12 +9,13 @@
 
 **NomiraX integration for WHMCS.** Your customers keep opening and answering support tickets in your WHMCS client area; your agents answer them from [NomiraX](https://nomirax.com).
 
-> **Status: 0.1.0, in testing.** The module is complete but has not yet been run on a live WHMCS. There is no release yet; install it on a test WHMCS first.
+> **Status: 0.2.0, in testing.** The module is complete but has not yet been run on a live WHMCS. There is no release yet; install it on a test WHMCS first.
 
 ## How it works
 
 - A customer opens a ticket or replies in WHMCS (client area or e-mail piping) → the ticket appears in NomiraX within seconds.
 - An agent replies in NomiraX → the reply is added to the WHMCS ticket as a staff reply under **the agent's own WHMCS admin account**, and WHMCS sends its usual e-mail to the customer.
+- The service or domain the customer picked for the ticket is sent along and shown in NomiraX next to the ticket number (e.g. "Web Hosting Basic · ornek.com · Active").
 - Closing and reopening stay in step both ways; a department change in WHMCS moves the ticket to the mapped NomiraX queue; a ticket deleted in WHMCS is closed (not deleted) in NomiraX.
 
 The module works **only with an API key issued in NomiraX** (Integrations → WHMCS). Every call in both directions is signed with that key (HMAC-SHA256 over `{timestamp}.{body}`). Your WHMCS admin credentials never leave your server: replies are written through WHMCS's own local API.
@@ -53,7 +54,7 @@ Four tables, created on activation and kept on deactivation: `mod_nomirax_outbox
 
 **WHMCS için NomiraX entegrasyonu.** Müşterileriniz destek taleplerini WHMCS müşteri panelinden açmaya ve yanıtlamaya devam eder; temsilcileriniz [NomiraX](https://nomirax.com) üzerinden yanıt verir.
 
-> **Durum: 0.1.0, test aşamasında.** Modül tamamlandı ama henüz canlı bir WHMCS'te çalıştırılmadı. Önce bir test WHMCS'ine kurun.
+> **Durum: 0.2.0, test aşamasında.** Modül tamamlandı ama henüz canlı bir WHMCS'te çalıştırılmadı. Önce bir test WHMCS'ine kurun.
 
 ### Kurulum
 

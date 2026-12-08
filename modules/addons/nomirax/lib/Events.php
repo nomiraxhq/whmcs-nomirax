@@ -138,13 +138,50 @@ final class Events
 
     private static function ticket($t): array
     {
-        return [
+        $ticket = [
             'id' => (string) $t->id,
             'number' => (string) $t->tid,
             'subject' => (string) $t->title,
             'priority' => strtolower((string) $t->urgency),
             'departmentId' => (string) $t->did,
         ];
+        $service = self::service((string) ($t->service ?? ''));
+        if ($service !== null) {
+            $ticket['service'] = $service;
+        }
+        return $ticket;
+    }
+
+    /**
+     * The service or domain the customer picked for the ticket: WHMCS stores "S{id}" (a product /
+     * service, tblhosting) or "D{id}" (a domain, tbldomains) in tbltickets.service.
+     */
+    private static function service(string $ref): ?array
+    {
+        if (!preg_match('/^([SD])(\d+)$/', trim($ref), $m)) {
+            return null;
+        }
+        $id = (int) $m[2];
+        try {
+            if ($m[1] === 'S') {
+                $h = Capsule::table('tblhosting')
+                    ->leftJoin('tblproducts', 'tblproducts.id', '=', 'tblhosting.packageid')
+                    ->where('tblhosting.id', $id)
+                    ->first(['tblhosting.domain', 'tblhosting.domainstatus', 'tblproducts.name']);
+                if (!$h) {
+                    return null;
+                }
+                $name = trim(implode(' · ', array_filter([(string) $h->name, (string) $h->domain])));
+                return ['type' => 'service', 'id' => (string) $id, 'name' => $name !== '' ? $name : 'Service #' . $id, 'status' => (string) $h->domainstatus];
+            }
+            $d = Capsule::table('tbldomains')->where('id', $id)->first(['domain', 'status']);
+            if (!$d) {
+                return null;
+            }
+            return ['type' => 'domain', 'id' => (string) $id, 'name' => (string) $d->domain, 'status' => (string) $d->status];
+        } catch (\Throwable $e) {
+            return null; // never block a ticket event on the service lookup
+        }
     }
 
     private static function client($t): array
